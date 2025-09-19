@@ -1,5 +1,5 @@
-# trading-algo
-Code for certain trading strategies
+# trading-algo (JavaScript Version)
+Code for certain trading strategies, now converted to Node.js.
 1. Survivor Algo is Live
 
 ## Disclaimer:
@@ -10,26 +10,11 @@ This algorithm is provided for **educational** and **informational purposes** on
 
 ### 1. Install Dependencies
 
-To insall uv, use:
+You will need a recent version of Node.js (v16 or higher is recommended) and npm.
+
+Install dependencies:
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-or
-
-
-```bash
-pip install uv
-```
-
-This uses `uv` for dependency management. Install dependencies:
-```bash
-uv sync
-```
-
-Or if you prefer using pip:
-
-```bash
-pip install -r requirements.txt  # You may need to generate this from pyproject.toml
+npm install
 ```
 
 ### 2. Environment Configuration
@@ -63,14 +48,12 @@ Strategies should be placed in the `strategy/` folder.
 
 **Basic usage (using default config):**
 ```bash
-cd strategy/
-python survivor.py
+node strategy/survivor.js
 ```
 
 **With custom parameters:**
 ```bash
-cd strategy/
-python survivor.py \
+node strategy/survivor.js \
     --symbol-initials NIFTY25JAN30 \
     --pe-gap 25 --ce-gap 25 \
     --pe-quantity 50 --ce-quantity 50 \
@@ -79,8 +62,7 @@ python survivor.py \
 
 **View current configuration:**
 ```bash
-cd strategy/
-python survivor.py --show-config
+node strategy/survivor.js --show-config
 ```
 
 ### 4. Available Brokers
@@ -90,25 +72,40 @@ python survivor.py --show-config
 
 ### 5. Core Components
 
-- `brokers/`: Broker implementations (Fyers, Zerodha)
-- `dispatcher.py`: Data routing and queue management
-- `orders.py`: Order management utilities
-- `logger.py`: Logging configuration
-- `strategy/`: Place your trading strategies here
+- `brokers/`: Broker implementations (Fyers, Zerodha) in `.js` files.
+- `dispatcher.js`: Data routing and event emission.
+- `orders.js`: Order management utilities.
+- `logger.js`: Logging configuration.
+- `strategy/`: Place your trading strategies here. `SurvivorStrategy.js` contains the class, and `survivor.js` is the runner.
 
 ### Example Usage
 
-```python
-from brokers.fyers import FyersBroker
-from brokers.zerodha import ZerodhaBroker
+```javascript
+const ZerodhaBroker = require('./brokers/zerodha');
+const FyersBroker = require('./brokers/fyers');
+require('dotenv').config();
 
-# Initialize broker based on environment
-if os.getenv('BROKER_NAME') == 'fyers':
-    broker = FyersBroker(symbols=['NSE:SBIN-EQ'])
-else:
-    broker = ZerodhaBroker(without_totp=True) # Only available for Zerodha
+// Initialize broker based on environment
+async function initializeBroker() {
+    let broker;
+    if (process.env.BROKER_NAME === 'fyers') {
+        broker = new FyersBroker();
+    } else {
+        broker = new ZerodhaBroker();
+    }
 
-# Get historical data, place orders, etc.
+    try {
+        await broker.authenticate();
+        console.log('Broker authenticated successfully!');
+        // Now you can use the broker instance to get data, place orders, etc.
+        // const positions = await broker.getPositions();
+        // console.log(positions);
+    } catch (error) {
+        console.error("Failed to authenticate broker:", error);
+    }
+}
+
+initializeBroker();
 ```
 
 For more details, check the individual broker implementations and example strategies in the `strategy/` folder.
